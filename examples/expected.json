@@ -1,0 +1,24 @@
+{
+  "tasks": {
+    "task:cut-basis": ["cut-basis", "cut-paraphrase"],
+    "task:axiom-trace": ["axiom-trace"],
+    "task:intermediary-choice": ["intermediary-choice"],
+    "task:topology-bridge": ["topology-bridge"],
+    "task:topology-invariance": ["topology-invariance"],
+    "task:cut-unclear": ["cut-unclear"]
+  },
+  "reviewed_tasks": {
+    "task:cut-basis": ["cut-basis"],
+    "task:cut-paraphrase": ["cut-paraphrase"],
+    "task:axiom-trace": ["axiom-trace"],
+    "task:intermediary-choice": ["intermediary-choice"],
+    "task:topology-bridge": ["topology-bridge"],
+    "task:topology-invariance": ["topology-invariance"],
+    "task:cut-unclear": ["cut-unclear"]
+  },
+  "answer_status": {
+    "cut-basis": "covered",
+    "cut-paraphrase": "withhold"
+  },
+  "unindexed_messages": ["mail-07", "mail-08"]
+}

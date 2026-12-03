@@ -1,0 +1,22 @@
+{
+  "task_id": "task:cut-basis",
+  "text": "In this fictional example, an added compactness lemma identifies X at the closed cut as the unique limit of the cut sequence. The added lemma states convergence in the weak operator topology.",
+  "scope": {
+    "document": "synthetic-paper-1",
+    "anchor": "5.38",
+    "object": "X at the closed cut",
+    "trace at S": "assumed"
+  },
+  "evidence": {
+    "limit-argument": "an added compactness lemma identifies X at the closed cut as the unique limit of the cut sequence",
+    "limit-topology": "convergence in the weak operator topology"
+  },
+  "source_reviews": {
+    "cut-basis": {
+      "status": "covered",
+      "reason": "The illustrative answer cites a basis for the limit and names the topology, the two items requested in this source.",
+      "answer_sha256": "6ea04527b262013e75ed4503b4c5e4649c38d7026c7fc2cdd200c5d3b35ddfbc",
+      "source_sha256": "bb052ab2e95c1d8426e90fcee47b579d271d822989253120a6b3c4f469e43c7d"
+    }
+  }
+}

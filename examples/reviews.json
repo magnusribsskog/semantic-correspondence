@@ -1,0 +1,6 @@
+{
+  "cut-paraphrase": {
+    "action": "separate",
+    "reason": "Demonstrate a curator splitting this source off for individual review. The synthetic ground truth still treats the two questions as equivalent."
+  }
+}

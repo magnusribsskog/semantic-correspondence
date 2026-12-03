@@ -1,0 +1,26 @@
+{
+  "project_id": "fictional-closed-cut",
+  "messages": [
+    {
+      "id": "mail-01",
+      "sender": "Synthetic Reader A <reader-a@example.invalid>",
+      "subject": "Passage to the closed cut",
+      "body": "Dear Author,\n\nFor (5.38), taking the trace at S as given, what justifies taking the limit for X at the closed cut, and in which topology does the convergence hold?\n\nThank you.",
+      "available_at": "2026-01-01T12:00:00Z"
+    },
+    {
+      "id": "mail-02",
+      "sender": "Synthetic Reader B <reader-b@example.invalid>",
+      "subject": "A limit in the corner argument",
+      "body": "Hello,\n\nSuppose the trace at S is already available. In deriving equation (5.38), how do you pass X to the limiting closed cut, and what kind of convergence is that?\n\nBest wishes.",
+      "available_at": "2026-01-02T12:00:00Z"
+    },
+    {
+      "id": "mail-03",
+      "sender": "Synthetic Reader C <reader-c@example.invalid>",
+      "subject": "Two questions about the closed cut",
+      "body": "Dear Author,\n\nDoes axiom 5 itself give the trace at S needed in (5.38)?\n\nIs the choice of type I intermediary invariant under a change of representation?\n\nI would appreciate separate answers.",
+      "available_at": "2026-01-03T12:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+"""Local Semantic Correspondence Management prototype."""
+
+__version__ = "0.0.0"
