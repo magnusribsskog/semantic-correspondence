@@ -1,4 +1,6 @@
-# Semantic Correspondence Management · 0.0.0
+# Semantic Correspondence Management — Research prototype
+
+This project is published as a starting point for further research and implementation, not as a maintained end-user application.
 
 An offline sketch for answering shared technical questions while keeping track
 of what each correspondent actually asked. It comes with a short essay,
@@ -12,7 +14,7 @@ designed to be brought in **after** the backlog exists. The recipient can
 start with correspondence they already have. Their correspondents need no
 account, extension, or special message format.
 
-Version 0.0.0 demonstrates the workflow with a fictional inbox or local
+Version 0.0.1 demonstrates the workflow with a fictional inbox or local
 correspondence supplied as JSON. The roadmap describes recovering an
 existing inbox and accounting for replies already sent. This sketch
 can already read a prepared corpus. Importing directly from a mailbox

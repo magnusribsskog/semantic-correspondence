@@ -71,7 +71,7 @@ evaporated. That is a limit on the idea as much as on the implementation.
 
 ## A sketch you can run
 
-Version 0.0.0 runs locally on plain files. The small artificial inbox asks
+Version 0.0.1 runs locally on plain files. The small artificial inbox asks
 you to follow two paraphrases into one task, inspect a close question that
 stayed separate, preview an answer against each source, then reopen the
 grouping by replaying a recorded split. The messages and the decision trail

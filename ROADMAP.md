@@ -195,7 +195,7 @@ recipient isolation, repeated actions, and link previews before enabling sends.
 
 ## 5. Share the small sketch
 
-Release version 0.0.0 under MIT with an essay, a working offline example, and
+Release version 0.0.1 under MIT with an essay, a working offline example, and
 the checks that exercise its decision boundaries. The example uses curated
 declarations and can be rebuilt without a mailbox, hosted inference, or paid
 credentials.
