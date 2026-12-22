@@ -92,10 +92,12 @@ def _candidate_decisions(obligation, tasks):
     ]
 
 
-def _assignment(candidates, review):
+def _assignment(candidates, review, set_apart):
     if review is not None:
         return None, "separate", review["reason"]
     eligible = [candidate for candidate in candidates if candidate["decision"] == "join"]
+    if any(candidate["task_id"] in set_apart for candidate in eligible):
+        return None, "create", "A reader set a matching task apart. Kept separate for review."
     if len(eligible) == 1:
         return eligible[0]["task_id"], "join", eligible[0]["reason"]
     if eligible:
@@ -125,14 +127,17 @@ def build(corpus, reviews=None):
     _validate_reviews(reviews, obligation_ids)
 
     tasks = {}
+    set_apart = set()    # tasks a review asked to keep apart: they match, but nothing joins them
     decisions = []
     for obligation in obligations:
         obligation_id = obligation["id"]
         candidates = _candidate_decisions(obligation, tasks.values())
-        task_id, action, reason = _assignment(candidates, reviews.get(obligation_id))
+        task_id, action, reason = _assignment(candidates, reviews.get(obligation_id), set_apart)
         if task_id is None:
             task_id = f"task:{obligation_id}"
             tasks[task_id] = {"id": task_id, "anchor": obligation, "members": []}
+            if action == "separate":
+                set_apart.add(task_id)
         tasks[task_id]["members"].append(obligation)
         decisions.append({
             "obligation_id": obligation_id,
@@ -166,7 +171,7 @@ def with_message_fallback(corpus):
                     "id": f"unreviewed:{message_id}",
                     "message_id": message_id,
                     "quote": body,
-                    "topic": "Unreviewed correspondence",
+                    "topic": semantics.UNREVIEWED_TOPIC,
                     "question": "Read the original and identify any obligations.",
                     "scope": {},
                     "criteria": {},

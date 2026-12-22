@@ -7,6 +7,10 @@ from collections.abc import Iterable, Mapping
 _UNKNOWN = frozenset({"?", "ambiguous", "tbd", "uncertain", "unknown", "unspecified"})
 
 
+# The topic given to a message nobody has read yet. It says nothing about the message.
+UNREVIEWED_TOPIC = "Unreviewed correspondence"
+
+
 def _is_known_text(value: object) -> bool:
     return (
         isinstance(value, str)
@@ -33,7 +37,7 @@ def is_uncertain(obligation: Mapping) -> bool:
 def _retrieval_keys(obligation: Mapping) -> set[tuple[str, ...]]:
     keys = set()
     topic = obligation.get("topic")
-    if isinstance(topic, str):
+    if isinstance(topic, str) and topic != UNREVIEWED_TOPIC:
         keys.update(("topic", word) for word in re.findall(r"[^\W_]+", topic.casefold()))
 
     scope = obligation.get("scope")
