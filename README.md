@@ -76,9 +76,10 @@ With no `obligations` key, the inbox creates an uncertain reading task for
 each nonblank body. Supply an `obligations` array to use curated declarations.
 Each declaration needs `id`, `message_id`, `quote`, `topic`, `question`,
 `scope`, and `criteria`. The quote must occur exactly once. Scope and
-criteria map names to descriptions. Declarations are compared as exact text,
-so equivalent ones must be worded identically: "the end date of v2 support"
-and "when v2 support ends" become two tasks. Put every condition that could
+criteria map names to descriptions. Two questions become one task only if their
+`scope` and their `criteria` are the same, names and descriptions, word for
+word: "the end date of v2 support" and "when v2 support ends" become two
+tasks. The other fields may differ. Put every condition that could
 change the answer in the scope or criteria. Mark a doubtful declaration `"uncertain": true`. An
 empty array represents an explicitly indexed corpus with zero obligations.
 The inbox flags messages with zero declarations. An omitted ask within a
