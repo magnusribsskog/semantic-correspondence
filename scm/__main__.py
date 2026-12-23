@@ -85,7 +85,8 @@ def check_answer(ledger, answer):
         raise ValueError("answer.text must be a nonblank string")
     for field in ("scope", "evidence"):
         if not isinstance(answer.get(field), dict) or any(
-            not isinstance(value, str) for value in answer[field].values()
+            not isinstance(key, str) or not isinstance(value, str)
+            for key, value in answer[field].items()
         ):
             raise ValueError(f"answer.{field} must map strings to strings")
 
@@ -104,11 +105,16 @@ def check_answer(ledger, answer):
         review = reviews.get(obligation_id)
         if obligation_id in reviews and (
             not isinstance(review, dict)
+            or review.keys() != {"status", "reason", "answer_sha256", "source_sha256"}
+            or any(not isinstance(value, str) for value in review.values())
             or review.get("status") not in ("covered", "withhold")
             or not isinstance(review.get("reason"), str)
             or not review["reason"].strip()
         ):
-            raise ValueError(f"invalid source review for {obligation_id!r}")
+            raise ValueError(
+                f"source review for {obligation_id!r} needs status (covered or withhold), "
+                "reason, answer_sha256 and source_sha256, and nothing else"
+            )
 
         structural = applicability(obligation, answer)
         status, reason = structural["status"], structural["reason"]
@@ -192,14 +198,14 @@ def main():
             return
         corpus = _read(args.corpus)
         if args.command == "replay":
-            if args.reviews:
+            if args.reviews is not None:
                 raise ValueError("replay accepts only the incoming archive")
             for frame in replay(corpus, at=args.at):
                 print(json.dumps(frame, ensure_ascii=True, allow_nan=False))
             return
 
         corpus = with_message_fallback(corpus)
-        reviews = _read(args.reviews) if args.reviews else {}
+        reviews = _read(args.reviews) if args.reviews is not None else {}
         if not isinstance(reviews, dict):
             raise ValueError("reviews file must contain a JSON object")
         ledger = build(corpus, reviews)

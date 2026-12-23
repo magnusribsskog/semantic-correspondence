@@ -58,7 +58,8 @@ criteria retain their own tasks. The answer preview reports one source as
 covered and withholds the other pending its own review. Applying the review
 file puts the paraphrase in a separate task. Run without that file to recover
 the original view. A review file maps an obligation ID to
-`{"action": "separate", "reason": "..."}`. A split may also change how later sources are assigned if
+`{"action": "separate", "reason": "..."}`. Nothing joins a task that was split
+off by a review. A split may also change how later sources are assigned if
 both anchors now qualify. The full `ledger` command includes every source and decision.
 
 The example messages and proposed answer are fictional. The topic comes from
