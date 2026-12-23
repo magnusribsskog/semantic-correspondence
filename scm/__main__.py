@@ -163,7 +163,7 @@ def _demo():
     print(f"  {answer['text']}")
     for source in preview["sources"].values():
         print(f"  {source['message_id']}  {source['status']}: {source['reason']}")
-    print(f"\nReplay the split review and the inbox has {len(reviewed['tasks'])} tasks again.")
+    print(f"\nApply the split review and the inbox has {len(reviewed['tasks'])} tasks.")
     cleared = sum(source["status"] == "covered" for source in preview["sources"].values())
     total = len(ledger["obligations"])
     print(f"\nStill owed: {total - cleared} of {total} obligations need a cleared answer.")

@@ -6,6 +6,11 @@ An offline sketch for answering shared technical questions while keeping track
 of what each correspondent actually asked. It comes with a short essay,
 [What an answer owes](ESSAY.md), and an [architectural roadmap](ROADMAP.md).
 
+It does not read your mail for you. You, or a tool of your own, write down
+each question with its scope and what a good answer must cover. The software
+groups the questions that one answer can serve, and holds each reply back
+until someone has checked it against the original letter.
+
 ## Start after the inbox floods
 
 Whoops, you went viral and now your email is a mess. A paper or a project
@@ -52,7 +57,9 @@ about axiom 5, representation dependence, and overlapping convergence
 criteria retain their own tasks. The answer preview reports one source as
 covered and withholds the other pending its own review. Applying the review
 file puts the paraphrase in a separate task. Run without that file to recover
-the original view. Nothing joins a task that was split off by a review. A split may also change how later sources are assigned if
+the original view. A review file maps an obligation ID to
+`{"action": "separate", "reason": "..."}`. Nothing joins a task that was split
+off by a review. A split may also change how later sources are assigned if
 both anchors now qualify. The full `ledger` command includes every source and decision.
 
 The example messages and proposed answer are fictional. The topic comes from
@@ -70,9 +77,11 @@ With no `obligations` key, the inbox creates an uncertain reading task for
 each nonblank body. Supply an `obligations` array to use curated declarations.
 Each declaration needs `id`, `message_id`, `quote`, `topic`, `question`,
 `scope`, and `criteria`. The quote must occur exactly once. Scope and
-criteria map names to descriptions. Use consistent wording for equivalent
-declarations and put every condition that could change the answer in the
-scope or criteria. Mark a doubtful declaration `"uncertain": true`. An
+criteria map names to descriptions. Two questions become one task only if their
+`scope` and their `criteria` are the same, names and descriptions, word for
+word: "the end date of v2 support" and "when v2 support ends" become two
+tasks. The other fields may differ. Put every condition that could
+change the answer in the scope or criteria. Mark a doubtful declaration `"uncertain": true`. An
 empty array represents an explicitly indexed corpus with zero obligations.
 The inbox flags messages with zero declarations. An omitted ask within a
 partly indexed message still requires someone to read the original.
