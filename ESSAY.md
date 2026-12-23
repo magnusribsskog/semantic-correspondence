@@ -79,9 +79,10 @@ are inspectable all the way through. The declared scopes and criteria come
 from the fixture's author. When you supply raw text alone, the program holds
 it for reading. It has made no discovery about that text.
 
-There is also a virtual inbox built from public standards correspondence.
-Advance the clock and the next letter arrives. A later disposition stays
-with the evaluator. In the W3C Media Queries record, one row summarizes both
+There is also a virtual inbox: advance the clock and the next letter
+arrives. The one included here is fictional. We also ran it on public
+standards correspondence, which we link to instead of copying. A later
+disposition stays with the evaluator. In the W3C Media Queries record, one row summarizes both
 a clarification about zero and a decision about valueless prefixes. That
 single row is evidence of two outcomes. It gives no count of how many
 distinct questions had to be answered or how many people accepted the
