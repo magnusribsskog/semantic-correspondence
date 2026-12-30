@@ -47,6 +47,20 @@ class StrangersFindings(unittest.TestCase):
                 self.assertIn(word, r.stderr)
         self.assertEqual(run({"messages": one, "obligations": [obligation("q", "a", "Why?", document="x", notes="y")]}, "inbox").returncode, 0)
 
+    def test_nor_does_another_spelling_of_a_field_get_past(self):
+        two = [message("a", "Here?"), message("b", "There?")]
+        for slip in ("UNCERTAIN", "Uncertain", " uncertain", "un-certain", "uncertain?"):
+            with self.subTest(slip):
+                r = run({"messages": two, "obligations": [obligation("x", "a", "Here?"), obligation("y", "b", "There?", **{slip: True})]}, "inbox")
+                self.assertEqual(r.returncode, 2, r.stdout)
+                self.assertIn(b"did you mean 'uncertain'", r.stderr.replace(b"\\", b""))
+        for slip in ("obligation", "Obligations", "OBLIGATIONS"):
+            with self.subTest(slip):
+                r = run({"messages": two, "obligations": [], slip: [obligation("x", "a", "Here?")]}, "inbox")
+                self.assertEqual(r.returncode, 2, r.stdout)
+        r = run({"messages": two, "obligations": [obligation("x", "a", "Here?"), obligation("y", "b", "There?", uncertain=True)]}, "inbox")
+        self.assertEqual([task["uncertain"] for task in json.loads(r.stdout)["tasks"]], [False, True])
+
     def test_all_bad_quotes_are_named_at_once_and_why(self):
         r = run({"messages": [message("a", "Why?\n> Why?"), message("b", "One\r\ntwo?"), message("c", "Na\u030ar?"), message("d", "Yes.")],
                  "obligations": [obligation("twice", "a", "Why?"), obligation("crlf", "b", "One\ntwo?"),

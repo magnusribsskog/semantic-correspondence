@@ -24,7 +24,7 @@ def _require_strings(record, fields, path, *, allow_blank=()):
 def _no_near_misses(record, fields, path):
     """Other fields are welcome, but one that is almost ours is a slip, and must not pass in silence."""
     for key in record:
-        near = [] if key in fields else get_close_matches(key, fields, n=1, cutoff=0.8)
+        near = [] if key in fields else get_close_matches(key.casefold(), fields, n=1, cutoff=0.8)
         if near:
             raise ValueError(f"{path} has a field {key!r}: did you mean {near[0]!r}?")
 
@@ -185,9 +185,11 @@ def build(corpus, reviews=None):
 
 def with_message_fallback(corpus):
     """Put undeclared text before the reader with an explicit uncertainty flag."""
-    if not isinstance(corpus, dict) or "obligations" in corpus:
+    if not isinstance(corpus, dict):
         return corpus
     _no_near_misses(corpus, ("messages", "obligations"), "corpus")
+    if "obligations" in corpus:
+        return corpus
     messages = corpus.get("messages")
     obligations = []
     if isinstance(messages, list):
