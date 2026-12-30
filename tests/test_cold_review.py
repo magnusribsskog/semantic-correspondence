@@ -22,9 +22,7 @@ def _load(name):
 
 class ColdReviewTests(unittest.TestCase):
     def test_01_separating_anchor_obligation_keeps_it_separate_from_later_matches(self):
-        """scm/ledger.py:95-98, 129-136: marking the first (anchor) obligation
-        action='separate' in reviews must not allow later matching obligations
-        to merge into that separated task."""
+        """Setting the first obligation of a task apart keeps later matches out of that task too."""
         corpus = _load("corpus.json")
         reviews = {
             "cut-basis": {
@@ -45,10 +43,7 @@ class ColdReviewTests(unittest.TestCase):
         )
 
     def test_02_unreviewed_fallback_does_not_cross_retrieve_unrelated_raw_messages(self):
-        """with_message_fallback stamps every raw message with the same synthetic
-        topic 'Unreviewed correspondence', causing every raw message to retrieve
-        every preceding raw message as a candidate (corrupting the decision trail
-        and causing O(N^2) ledger / O(N^3) replay blowup)."""
+        """Raw messages share a synthetic topic, and must not become each other's candidates for it."""
         raw_corpus = {
             "messages": [
                 {
@@ -92,9 +87,7 @@ class ColdReviewTests(unittest.TestCase):
         )
 
     def test_03_check_answer_rejects_malformed_source_reviews_schema(self):
-        """scm/__main__.py:105-123: check_answer only checks status and reason
-        on source_reviews entries; missing/non-string hashes or typo keys pass
-        without raising ValueError and silently drop a reviewer's withhold reason."""
+        """A malformed source review is refused, so that a reviewer's withhold reason is never dropped."""
         ledger = build(_load("corpus.json"))
         base_answer = _load("answer.json")
 
@@ -124,9 +117,7 @@ class ColdReviewTests(unittest.TestCase):
                 check_answer(ledger, bad_hash_type)
 
     def test_04_cli_rejects_empty_reviews_argument(self):
-        """scm/__main__.py:195, 202: truthiness checks (`if args.reviews:`)
-        allow `--reviews ""` on `replay` (which must reject `--reviews`) and
-        silently ignore `--reviews ""` on `inbox` instead of failing."""
+        """An empty --corpus or --reviews path fails and is not ignored."""
         with self.subTest("replay_empty_reviews"):
             replay_proc = subprocess.run(
                 [
@@ -164,9 +155,7 @@ class ColdReviewTests(unittest.TestCase):
             )
 
     def test_05_check_answer_rejects_non_string_keys_with_value_error(self):
-        """scm/__main__.py:86-90: validation checks only `.values()` while
-        claiming `answer.{field} must map strings to strings`, so non-string
-        dict keys raise an unhandled TypeError in json.dumps(sort_keys=True)."""
+        """Keys that are not strings are refused before anything is fingerprinted."""
         ledger = build(_load("corpus.json"))
         answer = deepcopy(_load("answer.json"))
         answer["evidence"][123] = "convergence in the weak operator topology"
