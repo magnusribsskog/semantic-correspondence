@@ -1,8 +1,13 @@
 """Build a replayable task ledger from local correspondence and annotations."""
 
 from copy import deepcopy
+from difflib import get_close_matches
+from unicodedata import normalize
 
 from . import semantics
+
+
+OBLIGATION_FIELDS = ("id", "message_id", "quote", "topic", "question", "scope", "criteria", "uncertain")
 
 
 def _require_strings(record, fields, path, *, allow_blank=()):
@@ -14,6 +19,18 @@ def _require_strings(record, fields, path, *, allow_blank=()):
             raise ValueError(f"{path}.{field} must be a string" + (
                 "" if field in allow_blank else " with non-whitespace content"
             ))
+
+
+def _no_near_misses(record, fields, path):
+    """Other fields are welcome, but one that is almost ours is a slip, and must not pass in silence."""
+    for key in record:
+        near = [] if key in fields else get_close_matches(key.casefold(), fields, n=1, cutoff=0.8)
+        if near:
+            raise ValueError(f"{path} has a field {key!r}: did you mean {near[0]!r}?")
+
+
+def _plain(text):
+    return normalize("NFC", text.replace("\r\n", "\n"))
 
 
 def _records(corpus, key):
@@ -39,9 +56,11 @@ def _messages_by_id(messages):
 
 def _validate_obligations(obligations, messages):
     seen = set()
+    faults = []
     for index, obligation in enumerate(obligations):
         path = f"obligations[{index}]"
         _require_strings(obligation, ("id", "message_id", "quote", "topic", "question"), path)
+        _no_near_misses(obligation, OBLIGATION_FIELDS, path)
         obligation_id = obligation["id"]
         if obligation_id in seen:
             raise ValueError(f"duplicate obligation id {obligation_id!r}")
@@ -65,11 +84,20 @@ def _validate_obligations(obligations, messages):
         quote = obligation["quote"]
         start = body.find(quote)
         if start == -1:
-            raise ValueError(f"{path}.quote does not appear in message {message_id!r}")
+            looks_alike = _plain(quote) in _plain(body)
+            faults.append(f"{path}.quote ({obligation_id!r}) does not appear in message {message_id!r}" + (
+                ", though it looks the same: the line endings or the accents are stored differently" if looks_alike else ""
+            ))
+            continue
         if body.find(quote, start + 1) != -1:
-            raise ValueError(f"{path}.quote occurs more than once in message {message_id!r}")
+            faults.append(
+                f"{path}.quote ({obligation_id!r}) occurs more than once in message {message_id!r}: take in more of the text around it"
+            )
+            continue
         obligation["start"] = start
         obligation["end"] = start + len(quote)
+    if faults:
+        raise ValueError("; ".join(faults))
     return seen
 
 
@@ -157,7 +185,10 @@ def build(corpus, reviews=None):
 
 def with_message_fallback(corpus):
     """Put undeclared text before the reader with an explicit uncertainty flag."""
-    if not isinstance(corpus, dict) or "obligations" in corpus:
+    if not isinstance(corpus, dict):
+        return corpus
+    _no_near_misses(corpus, ("messages", "obligations"), "corpus")
+    if "obligations" in corpus:
         return corpus
     messages = corpus.get("messages")
     obligations = []

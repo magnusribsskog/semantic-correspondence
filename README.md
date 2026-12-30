@@ -8,8 +8,8 @@ of what each correspondent actually asked. It comes with a short essay,
 
 It does not read your mail for you. You, or a tool of your own, write down
 each question with its scope and what a good answer must cover. The software
-groups the questions that one answer can serve, and holds each reply back
-until someone has checked it against the original letter.
+groups the questions that one answer can serve, and marks each reply `withhold`
+until someone has checked it against the original letter. It sends nothing itself.
 
 ## Start after the inbox floods
 
@@ -59,8 +59,10 @@ covered and withholds the other pending its own review. Applying the review
 file puts the paraphrase in a separate task. Run without that file to recover
 the original view. A review file maps an obligation ID to
 `{"action": "separate", "reason": "..."}`. Nothing joins a task that was split
-off by a review. A split may also change how later sources are assigned if
-both anchors now qualify. The full `ledger` command includes every source and decision.
+off by a review. A split may also change how later sources are assigned: one that
+would have joined the task that was set apart gets a task of its own. The full `ledger` command includes every source and decision.
+Each task in the inbox shows the words quoted from every letter in it, so that a
+distinction lost in the labels can still be seen.
 
 The example messages and proposed answer are fictional. The topic comes from
 a question about a limit in a proof. The sample answer is fixture text for
@@ -76,7 +78,10 @@ Use stable unique IDs and preserve input order to reproduce the same ledger.
 With no `obligations` key, the inbox creates an uncertain reading task for
 each nonblank body. Supply an `obligations` array to use curated declarations.
 Each declaration needs `id`, `message_id`, `quote`, `topic`, `question`,
-`scope`, and `criteria`. The quote must occur exactly once. Scope and
+`scope`, and `criteria`. `examples/corpus.json` is a model to copy. The
+quote must occur exactly once in the body, character for character; if any doesn't,
+the program names all of them and stops. A field that is almost one of these, such as
+`uncertian`, is refused. Scope and
 criteria map names to descriptions. Two questions become one task only if their
 `scope` and their `criteria` are the same, names and descriptions, word for
 word: "the end date of v2 support" and "when v2 support ends" become two
@@ -129,5 +134,5 @@ scoring remain in the roadmap.
 ## License
 
 The code, essay, and fictional fixtures in the standalone release are
-available under the [MIT License](LICENSE). The development archive excerpts
-and linked standards records are third-party material.
+available under the [MIT License](LICENSE). Linked standards records are
+third-party material.

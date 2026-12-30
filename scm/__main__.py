@@ -5,6 +5,8 @@ from hashlib import sha256
 import json
 from math import isfinite
 from pathlib import Path
+import re
+import sys
 
 from . import __version__
 from .ledger import build, with_message_fallback
@@ -41,6 +43,21 @@ def _read(path):
     )
 
 
+def _show(value, indent=None):
+    """JSON a person can read. Control and direction characters stay escaped, so a letter can't steer the terminal."""
+    text = json.dumps(value, indent=indent, ensure_ascii=False, allow_nan=False)
+    text = re.sub(
+        "[\x7f-\x9f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ud800-\udfff]",
+        lambda match: f"\\u{ord(match.group()):04x}", text,
+    )
+    encoding = sys.stdout.encoding or "ascii"
+    try:
+        text.encode(encoding)
+    except UnicodeEncodeError:
+        return json.dumps(value, indent=indent, ensure_ascii=True, allow_nan=False)
+    return text
+
+
 def _find(records, record_id, label):
     for record in records:
         if record["id"] == record_id:
@@ -58,6 +75,7 @@ def inbox(ledger):
         tasks.append({
             "id": task["id"],
             "question": anchor["question"],
+            "quotes": {item["id"]: item["quote"] for item in task["members"]},
             "scope": anchor["scope"],
             "obligations": [item["id"] for item in task["members"]],
             "correspondents": len({senders[item["message_id"]] for item in task["members"]}),
@@ -201,7 +219,7 @@ def main():
             if args.reviews is not None:
                 raise ValueError("replay accepts only the incoming archive")
             for frame in replay(corpus, at=args.at):
-                print(json.dumps(frame, ensure_ascii=True, allow_nan=False))
+                print(_show(frame))
             return
 
         corpus = with_message_fallback(corpus)
@@ -222,7 +240,7 @@ def main():
             result = _find(ledger["messages"], args.id, "source")
         else:
             result = check_answer(ledger, _read(args.answer))
-        print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
+        print(_show(result, indent=2))
     except (OSError, ValueError, RecursionError) as error:
         parser.exit(2, f"scm: {str(error)!r}\n")
 
